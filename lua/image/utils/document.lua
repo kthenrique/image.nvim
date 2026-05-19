@@ -41,8 +41,8 @@ end
 
 ---@class DocumentIntegrationConfig
 ---@field name string
----@field query_buffer_images fun(buffer: number): { node: any, range: { start_row: number, start_col: number, end_row: number, end_col: number }, url: string }[]
----@field cache_key? fun(buffer: number, filetype: string): string
+---@field query_buffer_images fun(buffer: number, ctx?: IntegrationContext): { node: any, range: { start_row: number, start_col: number, end_row: number, end_col: number }, url: string }[]
+---@field cache_key? fun(buffer: number, filetype: string, ctx?: IntegrationContext): string
 ---@field disable_cache? boolean
 ---@field default_options? DocumentIntegrationOptions
 ---@field debug? boolean
@@ -59,8 +59,8 @@ local create_document_integration = function(config)
     return string.format("%d:%d:%d:%s", window.id, window.buffer, match.range.start_row, utils.hash.sha256(match.url))
   end
 
-  local get_cache_key = function(buffer, filetype)
-    if config.cache_key then return config.cache_key(buffer, filetype) end
+  local get_cache_key = function(ctx, buffer, filetype)
+    if config.cache_key then return config.cache_key(buffer, filetype, ctx) end
     return ("%s:%d:%s"):format(config.name, buffer, filetype)
   end
 
@@ -70,16 +70,16 @@ local create_document_integration = function(config)
     return -1
   end
 
-  local get_matches = function(buffer, filetype)
-    if config.disable_cache then return config.query_buffer_images(buffer) end
+  local get_matches = function(ctx, buffer, filetype)
+    if config.disable_cache then return config.query_buffer_images(buffer, ctx) end
 
     local changedtick = get_changedtick(buffer)
-    local cache_key = get_cache_key(buffer, filetype)
+    local cache_key = get_cache_key(ctx, buffer, filetype)
     local cached = match_cache[cache_key]
     if cached and cached.changedtick == changedtick and cached.filetype == filetype then return cached.matches end
 
     log.debug("Querying buffer images", { buffer = buffer, filetype = filetype })
-    local matches = config.query_buffer_images(buffer)
+    local matches = config.query_buffer_images(buffer, ctx)
     match_cache[cache_key] = {
       changedtick = changedtick,
       filetype = filetype,
@@ -267,7 +267,7 @@ local create_document_integration = function(config)
       if target_buffer and window.buffer ~= target_buffer then goto continue_window end
       if not has_valid_filetype(ctx, window.buffer_filetype) then goto continue_window end
 
-      local matches = get_matches(window.buffer, window.buffer_filetype)
+      local matches = get_matches(ctx, window.buffer, window.buffer_filetype)
       local previous_images = ctx.api.get_images({
         window = window.id,
         buffer = window.buffer,

@@ -393,6 +393,8 @@ require("image").setup({
       enabled = true,
       clear_in_insert_mode = false,
       download_remote_images = true,
+      formula_foreground = "Normal", -- highlight group name or hex color, like mdmath.nvim
+      formula_scale = 1.6,
       only_render_image_at_cursor = false,
       only_render_image_at_cursor_mode = "popup",
       floating_windows = false,
@@ -444,7 +446,7 @@ All the backends support rendering inside Tmux.
 ### Integrations
 
 - `markdown` - uses [tree-sitter-markdown](https://github.com/MDeiml/tree-sitter-markdown) and supports any Markdown-based grammars (Quarto, VimWiki Markdown)
-- `asciidoc` - scans buffers for the [image macros](https://docs.asciidoctor.org/asciidoc/latest/macros/images/)
+- `asciidoc` - scans buffers for the [image macros](https://docs.asciidoctor.org/asciidoc/latest/macros/images/) and supports `formula_scale` plus `formula_foreground` for MathJax-rendered formulas
 - `neorg` - uses [tree-sitter-norg](https://github.com/nvim-neorg/tree-sitter-norg) (also check https://github.com/nvim-neorg/neorg/issues/971)
 - `rst` (reStructuredText) - uses [tree-sitter-rst](https://github.com/stsewd/tree-sitter-rst)
 - `typst` - thanks to @etiennecollin (https://github.com/3rd/image.nvim/pull/223)
