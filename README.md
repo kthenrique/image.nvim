@@ -393,7 +393,7 @@ require("image").setup({
       enabled = true,
       clear_in_insert_mode = false,
       download_remote_images = true,
-      formula_foreground = "Normal", -- highlight group name or hex color, like mdmath.nvim
+      formula_foreground = "Normal", -- highlight group name or hex color
       formula_scale = 1.6,
       only_render_image_at_cursor = false,
       only_render_image_at_cursor_mode = "popup",
